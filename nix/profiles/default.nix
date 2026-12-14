@@ -59,7 +59,8 @@
   };
 
   # linux-firmware blobs: amdgpu (Navi) on the dGPU models, plus assorted
-  # platform firmware. hardware.kait2en.firmware only covers Wi-Fi/Bluetooth.
+  # platform firmware. The Broadcom Wi-Fi/Bluetooth blobs are Apple's and not
+  # in linux-firmware; install them by hand (nix/FIRMWARE.md).
   hardware.enableRedistributableFirmware = lib.mkDefault true;
 
   # install-apps.sh: T2 TrueTone on every Mac with the ambient light sensor

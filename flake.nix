@@ -30,8 +30,6 @@
         # the whole stack — patched kernel, every out-of-tree module, the app
         # packages, and the NixOS module wiring — still evaluate *and build*?
         # They are not installable systems (dummy root fs, no bootloader).
-        # Wi-Fi/Bluetooth firmware is forced off: it is unfree and builds
-        # inside a KVM VM, neither of which belongs in a CI gate.
         # `nix flake check` builds each toplevel via perSystem `checks` below.
         checkConfigurations =
           let
@@ -49,7 +47,6 @@
                         fsType = "ext4";
                       };
                       boot.loader.grub.enable = false;
-                      hardware.kait2en.firmware.enable = lib.mkForce false;
                       # A real install runs PipeWire; without it the t2bce-audio-dsp
                       # payload (patched PipeWire + WirePlumber + per-model DSP graphs)
                       # is inert and the gate would not build or cache it — the
@@ -133,7 +130,6 @@
           nixosModules = {
             default = ./nix/modules;
             kait2en-kernel = ./nix/modules/kait2en-kernel;
-            brcm-firmware = ./nix/modules/brcm-firmware;
             t2-fan-control = ./nix/modules/t2-fan-control;
             t2-smc-control = ./nix/modules/t2-smc-control;
             t2-touchbar = ./nix/modules/t2-touchbar;
@@ -189,9 +185,6 @@
 
           # An overlay exposing the apps under pkgs (modules need an explicit
           # kernel, so they stay behind `self.lib.<system>.kernelModulesFor`).
-          # The brcm-firmware builder is exposed too; it takes a macOS `version`,
-          # so `brcm-firmware` defaults to sonoma and `brcm-firmwareFor` lets you
-          # pick another (monterey/ventura/sonoma/tahoe).
           overlays.default = final: _prev: {
             kait2en = (final.callPackage ./apps { }) // {
               kernelModulesFor = kernel: final.callPackage ./modules { inherit kernel; };
@@ -204,8 +197,6 @@
               # Applied directly (not callPackage) so the kernel's own chainable
               # `.override` survives for linuxPackagesFor/boot.kernelPackages.
               kernel = import ./nix/pkgs/kernel { pkgs = final; };
-              brcm-firmwareFor = version: final.callPackage ./nix/pkgs/brcm-firmware { inherit version; };
-              brcm-firmware = final.callPackage ./nix/pkgs/brcm-firmware { version = "sonoma"; };
             };
           };
         };
@@ -266,11 +257,6 @@
               };
           in
           {
-            # The automatic Wi-Fi/Bluetooth firmware is deliberately *not* a
-            # `packages` output: it is unfree, so listing it here would make
-            # `nix flake check` fail without allowUnfree. Reach it instead through
-            # the overlay (`pkgs.kait2en.brcm-firmware`) or the
-            # `hardware.kait2en.firmware` NixOS module.
             packages = onT2 allPackages;
 
             # The complete build gate: every package (kernel included) plus the

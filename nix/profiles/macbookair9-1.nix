@@ -1,7 +1,7 @@
 # KaiT2en profile for the MacBookAir9,1 (T2, 2020 MacBook Air).
 #
 # Turns on everything upstream's installer sets up on this machine: the
-# out-of-tree T2 kernel drivers, Wi-Fi/Bluetooth firmware, the suspend/resume
+# out-of-tree T2 kernel drivers, the suspend/resume
 # and RTC fixes, the T2 bridge services (AVE, Touch ID), the fan/SMC/power/
 # Force Click apps and this model's audio DSP profile ("9_1"). Import it from
 # your host config:
@@ -12,10 +12,9 @@
 # Bar) and hardware.kait2en.gpuControl (integrated Ice Lake graphics only).
 #
 # Notes:
-#   * hardware.kait2en.firmware is unfree and builds inside a VM — set
-#     nixpkgs.config.allowUnfree = true (or allowlist "brcm-firmware") and have
-#     KVM available, or set hardware.kait2en.firmware.enable = false if you copy
-#     the Broadcom blobs in by hand instead.
+#   * Wi-Fi/Bluetooth firmware is Apple's and is not shipped here: copy the
+#     Broadcom blobs in by hand and add them to hardware.firmware (see
+#     nix/FIRMWARE.md).
 #   * Touch ID: log into macOS once after a T2 power loss so the SEP unlocks,
 #     then bind your finger with `fprintd-enroll` (or set
 #     services.t2-touchid.bindUser = "<you>"; to bind automatically).
@@ -26,7 +25,6 @@
 
   hardware.kait2en = {
     enable = true;
-    firmware.enable = true;
     # install-wireless.sh: the patched Broadcom drivers on every T2 Mac (all
     # have Broadcom WLAN); they also carry the AWDL interface for t2-drop.
     wireless.enable = true;

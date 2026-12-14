@@ -2,7 +2,6 @@
 # you the `hardware.kait2en` (kernel drivers/cmdline/blacklist, plus the
 # patched amdgpu `gpuRuntimePm`, Broadcom `wireless`, `thunderbolt` and `i915`
 # drivers),
-# `hardware.kait2en.firmware` (declarative Wi-Fi/Bluetooth firmware) and
 # `hardware.kait2en.gpuControl` (model-exclusive GPU app) and
 # `hardware.kait2en.zfs` (ZFS on the KaiT2en kernel) options plus the
 # `services.{t2-fan-control,t2-smc-control,t2-touchbar,t2-kbd-backlight,
@@ -26,7 +25,6 @@
 {
   imports = [
     ./kait2en-kernel
-    ./brcm-firmware
     ./t2-fan-control
     ./t2-smc-control
     ./t2-touchbar
@@ -52,6 +50,11 @@
     # assertion it puts on any host that boots ZFS: it is where a
     # kernel-versus-OpenZFS lag is absorbed. See ./kait2en-zfs.
     ./kait2en-zfs
+    (lib.mkRemovedOptionModule [ "hardware" "kait2en" "firmware" ] ''
+      KaiT2en no longer packages Apple's Wi-Fi/Bluetooth firmware. Install the
+      Broadcom blobs by hand and add them to hardware.firmware; see nix/FIRMWARE.md
+      or https://wiki.t2linux.org/distributions/nixos/installation/.
+    '')
   ];
 
   # The KaiT2en GUI apps' CSS names the bundled JetBrains Mono, which upstream

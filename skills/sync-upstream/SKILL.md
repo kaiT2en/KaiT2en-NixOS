@@ -440,7 +440,7 @@ enum + consider a new profile.
 | `scripts/fedora/install-suspend-service.sh` (inline unit) + `scripts/fedora/kait2en-suspend.sh` | `nix/modules/kait2en-suspend` (consumes the script directly from the tree; since the 2026-11-15 sync it leaves the BCM4377 stack loaded and relies on `hardware.kait2en.wireless`, warning without it) |
 | `scripts/fedora/install-rtc-sync.sh` (inline unit) | `nix/modules/kait2en-rtc-sync` |
 | `scripts/fedora/install-kernel-args.sh` (kernel args, `REMOVE_ARGS`, modprobe blacklists, model conditionals) | `nix/modules/kait2en-kernel` `kernelParams`/blacklists + `amdgpuAspm`/`pcieAspm`/`pciePortsCompat`/`acpiOsiOverride`, set per profile in `nix/profiles/*`. `pm_async=off` (in `REMOVE_ARGS`) is kept only without `hardware.kait2en.wireless`. |
-| macOS firmware extraction (`auto-installer/runtime/install-{wifi,bt}-firmware.sh`) | `nix/pkgs/brcm-firmware` + `nix/modules/brcm-firmware` (local design, no 1:1 upstream file — review when the firmware steps change) |
+| macOS firmware extraction (`auto-installer/runtime/install-{wifi,bt}-firmware.sh`) | None, deliberately: we do not package Apple's firmware. Users install the blobs by hand per `nix/FIRMWARE.md` (which follows the t2linux wiki); nothing to port |
 
 ### Not consumed (changes never need porting)
 
